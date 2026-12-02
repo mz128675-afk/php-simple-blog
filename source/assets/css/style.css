@@ -1,0 +1,390 @@
+/* ============================================================
+   Simple Blog — custom styles (on top of Bootstrap 5)
+   Palette: deep indigo #1E1B4B, amber accent #D97706,
+   page background soft lavender #F8F7FF, white cards.
+   Post titles use Merriweather (serif); everything else Inter.
+   ============================================================ */
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  background-color: #F8F7FF;
+  color: #1E293B;
+}
+
+/* ---------- Top bar ---------- */
+.navbar {
+  background-color: #1E1B4B;
+}
+.navbar-brand {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background-color: #D97706;
+  color: #fff;
+}
+.navbar-text {
+  color: #C7D2FE !important;
+  font-size: 0.85rem;
+}
+
+/* ---------- Hero ---------- */
+.hero {
+  background: linear-gradient(120deg, #1E1B4B 0%, #D97706 100%);
+  color: #fff;
+  padding: 2.25rem 0;
+  margin-bottom: 1.5rem;
+}
+.hero-title {
+  font-family: 'Merriweather', Georgia, serif;
+  font-size: 2rem;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+.hero-sub {
+  margin: 0.35rem 0 0;
+  color: #FEF3C7;
+  font-size: 1rem;
+}
+.btn-add {
+  font-weight: 700;
+  padding: 0.65rem 1.25rem;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+  white-space: nowrap;
+}
+.btn-add .plus {
+  font-size: 1.05rem;
+  line-height: 1;
+  margin-right: 0.2rem;
+}
+.btn-primary {
+  background-color: #D97706;
+  border-color: #D97706;
+}
+.btn-primary:hover,
+.btn-primary:focus {
+  background-color: #B45309;
+  border-color: #B45309;
+}
+.btn-outline-primary {
+  color: #B45309;
+  border-color: #B45309;
+}
+.btn-outline-primary:hover {
+  background-color: #B45309;
+  border-color: #B45309;
+  color: #fff;
+}
+
+/* ---------- Stat cards ---------- */
+.stats-row {
+  margin-bottom: 1.5rem;
+}
+.stat-card {
+  background: #fff;
+  border: 1px solid #E0E7FF;
+  border-radius: 14px;
+  padding: 1rem 1.15rem;
+  box-shadow: 0 1px 3px rgba(30, 27, 75, 0.06);
+  height: 100%;
+}
+.stat-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #64748B;
+}
+.stat-value {
+  font-size: 1.75rem;
+  font-weight: 800;
+  color: #1E1B4B;
+  line-height: 1.2;
+  margin-top: 0.15rem;
+}
+.stat-value-sm {
+  font-size: 1.15rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stat-note {
+  font-size: 0.85rem;
+  color: #64748B;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ---------- Posts card ---------- */
+.records-card {
+  border: 1px solid #E0E7FF;
+  border-radius: 14px;
+  box-shadow: 0 1px 3px rgba(30, 27, 75, 0.06);
+}
+.records-card .card-body {
+  padding: 1.25rem 1.25rem 1rem;
+}
+.toolbar {
+  margin-bottom: 1.25rem;
+}
+.toolbar .form-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #475569;
+  margin-bottom: 0.3rem;
+}
+
+/* ---------- Post cards ---------- */
+.post-card {
+  background: #fff;
+  border: 1px solid #E0E7FF;
+  border-radius: 14px;
+  padding: 1.15rem 1.25rem;
+  box-shadow: 0 1px 3px rgba(30, 27, 75, 0.06);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.post-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(30, 27, 75, 0.12);
+}
+.post-title {
+  font-family: 'Merriweather', Georgia, serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.35;
+  margin: 0.6rem 0 0.5rem;
+}
+.post-title a {
+  color: #1E1B4B;
+  text-decoration: none;
+}
+.post-title a:hover {
+  color: #B45309;
+  text-decoration: underline;
+}
+.post-excerpt {
+  color: #475569;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  margin-bottom: 0.6rem;
+  flex-grow: 1;
+}
+.post-meta {
+  font-size: 0.85rem;
+  color: #64748B;
+  margin-bottom: 0.9rem;
+}
+.post-meta strong {
+  color: #334155;
+}
+.post-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: auto;
+  flex-wrap: wrap;
+}
+.post-actions .btn-primary {
+  flex: 1;
+  white-space: nowrap;
+}
+
+/* Category badges — one colour per category */
+.badge-web {
+  background-color: #DBEAFE;
+  color: #1E40AF;
+}
+.badge-programming {
+  background-color: #EDE9FE;
+  color: #5B21B6;
+}
+.badge-projects {
+  background-color: #FEF3C7;
+  color: #92400E;
+}
+.badge-study {
+  background-color: #D1FAE5;
+  color: #065F46;
+}
+.badge-life {
+  background-color: #FCE7F3;
+  color: #9D174D;
+}
+
+.records-count {
+  margin: 0.9rem 0 0.25rem;
+  font-size: 0.88rem;
+  color: #64748B;
+}
+
+/* ---------- Empty state ---------- */
+.empty-state {
+  text-align: center;
+  padding: 2.5rem 1rem;
+}
+.empty-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #1E1B4B;
+  margin-bottom: 0.25rem;
+}
+.empty-text {
+  color: #64748B;
+  margin-bottom: 0;
+}
+
+/* ---------- Full post (view.php) ---------- */
+.back-link {
+  color: #B45309;
+  font-weight: 600;
+  text-decoration: none;
+}
+.back-link:hover {
+  color: #92400E;
+  text-decoration: underline;
+}
+.post-full {
+  border: 1px solid #E0E7FF;
+  border-radius: 14px;
+  box-shadow: 0 1px 3px rgba(30, 27, 75, 0.06);
+  margin-top: 0.5rem;
+}
+.post-full .card-body {
+  padding: 1.75rem 1.75rem 1.5rem;
+}
+.post-full-title {
+  font-family: 'Merriweather', Georgia, serif;
+  font-size: 1.8rem;
+  font-weight: 900;
+  line-height: 1.3;
+  color: #1E1B4B;
+  margin: 0.75rem 0 0.5rem;
+}
+.post-body {
+  font-size: 1.05rem;
+  line-height: 1.8;
+  color: #334155;
+  white-space: pre-line;
+}
+.post-full-actions {
+  align-items: center;
+}
+.post-full-actions .btn {
+  white-space: nowrap;
+}
+
+/* ---------- Related posts ---------- */
+.related {
+  margin-top: 2rem;
+}
+.related-title {
+  font-family: 'Merriweather', Georgia, serif;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #1E1B4B;
+  margin-bottom: 0.9rem;
+}
+.related-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  background: #fff;
+  border: 1px solid #E0E7FF;
+  border-radius: 12px;
+  padding: 1rem 1.15rem;
+  text-decoration: none;
+  height: 100%;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.related-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(30, 27, 75, 0.12);
+}
+.related-card-title {
+  font-weight: 700;
+  color: #1E1B4B;
+  line-height: 1.4;
+}
+.related-card-date {
+  font-size: 0.85rem;
+  color: #64748B;
+}
+
+/* ---------- Modals ---------- */
+.modal-content {
+  border: none;
+  border-radius: 16px;
+}
+.modal-header {
+  border-bottom: 1px solid #E0E7FF;
+}
+.modal-title {
+  font-weight: 700;
+  color: #1E1B4B;
+}
+.modal-footer {
+  border-top: 1px solid #E0E7FF;
+}
+.form-label {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #334155;
+}
+.invalid-feedback {
+  font-size: 0.85rem;
+}
+.char-count {
+  font-size: 0.85rem;
+  color: #64748B;
+  margin: 0.35rem 0 0;
+  text-align: right;
+}
+
+/* ---------- Footer ---------- */
+.page-footer {
+  margin-top: 1.75rem;
+  text-align: center;
+  font-size: 0.85rem;
+  color: #64748B;
+}
+.page-footer code {
+  color: #92400E;
+  background-color: #FFFBEB;
+  padding: 0.1rem 0.35rem;
+  border-radius: 5px;
+}
+
+/* ---------- Small screens ---------- */
+@media (max-width: 576px) {
+  .hero {
+    padding: 1.5rem 0;
+  }
+  .hero-title {
+    font-size: 1.6rem;
+  }
+  .stat-value {
+    font-size: 1.45rem;
+  }
+  .btn-add {
+    width: 100%;
+  }
+  .post-full .card-body {
+    padding: 1.25rem;
+  }
+  .post-full-title {
+    font-size: 1.45rem;
+  }
+}

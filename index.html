@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simple Blog — Write posts, read them, share them</title>
+<meta name="description" content="Simple Blog app: write, read, edit and delete blog posts, with categories and search. Built with HTML, CSS, Bootstrap, PHP and MySQL.">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Merriweather:wght@700;900&display=swap" rel="stylesheet">
+<style>
+/* Simple Blog — custom styles (on top of Bootstrap 5).
+   Same styles as assets/css/style.css in the full PHP app. */
+body { font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; background-color: #F8F7FF; color: #1E293B; }
+.navbar { background-color: #1E1B4B; }
+.navbar-brand { font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: center; gap: 0.5rem; }
+.brand-mark { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; background-color: #D97706; color: #fff; }
+.navbar-text { color: #C7D2FE !important; font-size: 0.85rem; }
+.hero { background: linear-gradient(120deg, #1E1B4B 0%, #D97706 100%); color: #fff; padding: 2.25rem 0; margin-bottom: 1.5rem; }
+.hero-title { font-family: 'Merriweather', Georgia, serif; font-size: 2rem; font-weight: 900; letter-spacing: -0.01em; margin: 0; }
+.hero-sub { margin: 0.35rem 0 0; color: #FEF3C7; font-size: 1rem; }
+.btn-add { font-weight: 700; padding: 0.65rem 1.25rem; border-radius: 10px; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25); white-space: nowrap; }
+.btn-add .plus { font-size: 1.05rem; line-height: 1; margin-right: 0.2rem; }
+.btn-primary { background-color: #D97706; border-color: #D97706; }
+.btn-primary:hover, .btn-primary:focus { background-color: #B45309; border-color: #B45309; }
+.btn-outline-primary { color: #B45309; border-color: #B45309; }
+.btn-outline-primary:hover { background-color: #B45309; border-color: #B45309; color: #fff; }
+.demo-notice { border: 1px solid #FDE68A; background-color: #FFFBEB; color: #92400E; border-radius: 12px; padding: 0.85rem 1.1rem; font-size: 0.92rem; margin-top: 1.25rem; }
+.stats-row { margin-bottom: 1.5rem; }
+.stat-card { background: #fff; border: 1px solid #E0E7FF; border-radius: 14px; padding: 1rem 1.15rem; box-shadow: 0 1px 3px rgba(30, 27, 75, 0.06); height: 100%; }
+.stat-label { font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #64748B; }
+.stat-value { font-size: 1.75rem; font-weight: 800; color: #1E1B4B; line-height: 1.2; margin-top: 0.15rem; }
+.stat-value-sm { font-size: 1.15rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.stat-note { font-size: 0.85rem; color: #64748B; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.records-card { border: 1px solid #E0E7FF; border-radius: 14px; box-shadow: 0 1px 3px rgba(30, 27, 75, 0.06); }
+.records-card .card-body { padding: 1.25rem 1.25rem 1rem; }
+.toolbar { margin-bottom: 1.25rem; }
+.toolbar .form-label { font-size: 0.85rem; font-weight: 600; color: #475569; margin-bottom: 0.3rem; }
+.post-card { background: #fff; border: 1px solid #E0E7FF; border-radius: 14px; padding: 1.15rem 1.25rem; box-shadow: 0 1px 3px rgba(30, 27, 75, 0.06); display: flex; flex-direction: column; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.post-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(30, 27, 75, 0.12); }
+.post-title { font-family: 'Merriweather', Georgia, serif; font-size: 1.2rem; font-weight: 700; line-height: 1.35; margin: 0.6rem 0 0.5rem; }
+.post-title a { color: #1E1B4B; text-decoration: none; cursor: pointer; }
+.post-title a:hover { color: #B45309; text-decoration: underline; }
+.post-excerpt { color: #475569; font-size: 0.95rem; line-height: 1.6; margin-bottom: 0.6rem; flex-grow: 1; }
+.post-meta { font-size: 0.85rem; color: #64748B; margin-bottom: 0.9rem; }
+.post-meta strong { color: #334155; }
+.post-actions { display: flex; gap: 0.5rem; margin-top: auto; flex-wrap: wrap; }
+.post-actions .btn-primary { flex: 1; white-space: nowrap; }
+.badge-web { background-color: #DBEAFE; color: #1E40AF; }
+.badge-programming { background-color: #EDE9FE; color: #5B21B6; }
+.badge-projects { background-color: #FEF3C7; color: #92400E; }
+.badge-study { background-color: #D1FAE5; color: #065F46; }
+.badge-life { background-color: #FCE7F3; color: #9D174D; }
+.records-count { margin: 0.9rem 0 0.25rem; font-size: 0.88rem; color: #64748B; }
+.empty-state { text-align: center; padding: 2.5rem 1rem; }
+.empty-title { font-size: 1.1rem; font-weight: 700; color: #1E1B4B; margin-bottom: 0.25rem; }
+.empty-text { color: #64748B; margin-bottom: 0; }
+.back-link { color: #B45309; font-weight: 600; text-decoration: none; cursor: pointer; }
+.back-link:hover { color: #92400E; text-decoration: underline; }
+.post-full { border: 1px solid #E0E7FF; border-radius: 14px; box-shadow: 0 1px 3px rgba(30, 27, 75, 0.06); margin-top: 0.5rem; }
+.post-full .card-body { padding: 1.75rem 1.75rem 1.5rem; }
+.post-full-title { font-family: 'Merriweather', Georgia, serif; font-size: 1.8rem; font-weight: 900; line-height: 1.3; color: #1E1B4B; margin: 0.75rem 0 0.5rem; }
+.post-body { font-size: 1.05rem; line-height: 1.8; color: #334155; }
+.post-body p { margin-bottom: 1rem; }
+.post-full-actions { align-items: center; }
+.post-full-actions .btn { white-space: nowrap; }
+.related { margin-top: 2rem; }
+.related-title { font-family: 'Merriweather', Georgia, serif; font-size: 1.25rem; font-weight: 700; color: #1E1B4B; margin-bottom: 0.9rem; }
+.related-card { display: flex; flex-direction: column; gap: 0.25rem; background: #fff; border: 1px solid #E0E7FF; border-radius: 12px; padding: 1rem 1.15rem; text-decoration: none; height: 100%; cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.related-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(30, 27, 75, 0.12); }
+.related-card-title { font-weight: 700; color: #1E1B4B; line-height: 1.4; }
+.related-card-date { font-size: 0.85rem; color: #64748B; }
+.modal-content { border: none; border-radius: 16px; }
+.modal-header { border-bottom: 1px solid #E0E7FF; }
+.modal-title { font-weight: 700; color: #1E1B4B; }
+.modal-footer { border-top: 1px solid #E0E7FF; }
+.form-label { font-weight: 600; font-size: 0.9rem; color: #334155; }
+.invalid-feedback { font-size: 0.85rem; }
+.char-count { font-size: 0.85rem; color: #64748B; margin: 0.35rem 0 0; text-align: right; }
+.page-footer { margin-top: 1.75rem; text-align: center; font-size: 0.85rem; color: #64748B; }
+.page-footer code { color: #92400E; background-color: #FFFBEB; padding: 0.1rem 0.35rem; border-radius: 5px; }
+@media (max-width: 576px) {
+  .hero { padding: 1.5rem 0; }
+  .hero-title { font-size: 1.6rem; }
+  .stat-value { font-size: 1.45rem; }
+  .btn-add { width: 100%; }
+  .post-full .card-body { padding: 1.25rem; }
+  .post-full-title { font-size: 1.45rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- ================= Top bar ================= -->
+<nav class="navbar navbar-dark">
+  <div class="container">
+    <a class="navbar-brand" href="#" onclick="showList(); return false;">
+      <span class="brand-mark">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      </span>
+      Simple Blog
+    </a>
+    <span class="navbar-text d-none d-sm-block">PHP &middot; MySQL &middot; Project #16</span>
+  </div>
+</nav>
+
+<!-- ================= Hero ================= -->
+<header class="hero">
+  <div class="container d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
+    <div>
+      <h1 class="hero-title">My Blog</h1>
+      <p class="hero-sub">Notes, lessons and stories from a BSCS student — all stored in a MySQL database.</p>
+    </div>
+    <button type="button" class="btn btn-light btn-add" data-bs-toggle="modal" data-bs-target="#postModal" data-mode="add">
+      <span class="plus">&#9998;</span> Write a Post
+    </button>
+  </div>
+</header>
+
+<main class="container pb-5">
+
+  <!-- Static demo notice -->
+  <div class="demo-notice">
+    <strong>Static demo:</strong> this is the GitHub Pages preview of the Simple Blog. It looks and works exactly like the real app, but posts are saved in your browser (localStorage) instead of MySQL. The full PHP + MySQL version runs on XAMPP — see the README.
+  </div>
+
+  <!-- Flash message (after an add / edit / delete) -->
+  <div id="flashBox"></div>
+
+  <!-- ================= List view ================= -->
+  <div id="listView">
+
+    <!-- Stats -->
+    <section class="row g-3 stats-row mt-4" aria-label="Overview">
+      <div class="col-6 col-lg-3">
+        <div class="stat-card">
+          <div class="stat-label">Total Posts</div>
+          <div class="stat-value" id="statTotal">0</div>
+          <div class="stat-note">published on the blog</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card">
+          <div class="stat-label">Categories</div>
+          <div class="stat-value" id="statCategories">0</div>
+          <div class="stat-note">of 5 in use</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card">
+          <div class="stat-label">Total Words</div>
+          <div class="stat-value" id="statWords">0</div>
+          <div class="stat-note">written across all posts</div>
+        </div>
+      </div>
+      <div class="col-6 col-lg-3">
+        <div class="stat-card">
+          <div class="stat-label">Latest Post</div>
+          <div class="stat-value stat-value-sm" id="statLatest">&mdash;</div>
+          <div class="stat-note" id="statLatestDate">no posts yet</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Posts card -->
+    <section class="card records-card">
+      <div class="card-body">
+
+        <!-- Search + filters -->
+        <div class="row g-2 align-items-end toolbar">
+          <div class="col-12 col-md-4">
+            <label for="q" class="form-label">Search</label>
+            <input type="search" class="form-control" id="q" placeholder="Search titles, content or authors&hellip;">
+          </div>
+          <div class="col-6 col-md-3">
+            <label for="category" class="form-label">Category</label>
+            <select class="form-select" id="category">
+              <option value="">All categories</option>
+              <option>Web Development</option>
+              <option>Programming</option>
+              <option>Projects</option>
+              <option>Study Tips</option>
+              <option>Life</option>
+            </select>
+          </div>
+          <div class="col-6 col-md-2">
+            <label for="sort" class="form-label">Sort by</label>
+            <select class="form-select" id="sort">
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="title">Title A–Z</option>
+            </select>
+          </div>
+          <div class="col-12 col-md-3 d-flex align-items-end gap-2">
+            <button type="button" class="btn btn-primary flex-fill" id="searchBtn">Search</button>
+            <button type="button" class="btn btn-outline-secondary" id="clearBtn">Clear</button>
+          </div>
+        </div>
+
+        <!-- Post cards (rendered by JS) -->
+        <div id="postsGrid"></div>
+
+        <p class="records-count" id="recordsCount"></p>
+
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= Reading view ================= -->
+  <div id="readingView" style="display: none;">
+    <p class="mt-4 mb-3"><a class="back-link" onclick="showList(); return false;">&larr; Back to all posts</a></p>
+    <article class="card post-full">
+      <div class="card-body">
+        <span class="badge" id="readBadge"></span>
+        <h1 class="post-full-title" id="readTitle"></h1>
+        <p class="post-meta" id="readMeta"></p>
+        <hr>
+        <div class="post-body" id="readBody"></div>
+        <hr>
+        <div class="post-actions post-full-actions">
+          <button type="button" class="btn btn-sm btn-outline-primary" id="readEditBtn">Edit Post</button>
+          <button type="button" class="btn btn-sm btn-outline-danger" id="readDeleteBtn">Delete Post</button>
+          <button type="button" class="btn btn-sm btn-outline-secondary ms-auto" onclick="showList();">All Posts</button>
+        </div>
+      </div>
+    </article>
+    <section class="related" id="relatedSection" style="display: none;">
+      <h2 class="related-title" id="relatedTitle"></h2>
+      <div class="row g-3" id="relatedGrid"></div>
+    </section>
+  </div>
+
+  <footer class="page-footer">
+    Built with HTML &middot; CSS &middot; Bootstrap &middot; PHP &middot; MySQL &mdash; Project #16 in the GitHub portfolio.
+    Posts are stored in the <code>simple_blog</code> database.
+  </footer>
+</main>
+
+<!-- ================= Add / Edit modal ================= -->
+<div class="modal fade" id="postModal" tabindex="-1" aria-labelledby="postModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <form id="postForm" novalidate>
+        <div class="modal-header">
+          <h5 class="modal-title" id="postModalLabel">Write a Post</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="fieldId" value="">
+          <div class="mb-3">
+            <label for="fieldTitle" class="form-label">Title *</label>
+            <input type="text" class="form-control" id="fieldTitle" placeholder="e.g. How I Built My First Portfolio Website" maxlength="120" required>
+            <div class="invalid-feedback" id="errTitle"></div>
+          </div>
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="fieldAuthor" class="form-label">Author *</label>
+              <input type="text" class="form-control" id="fieldAuthor" placeholder="e.g. Mirza Zubair" maxlength="50" required>
+              <div class="invalid-feedback" id="errAuthor"></div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="fieldCategory" class="form-label">Category *</label>
+              <select class="form-select" id="fieldCategory" required>
+                <option value="">Select category</option>
+                <option>Web Development</option>
+                <option>Programming</option>
+                <option>Projects</option>
+                <option>Study Tips</option>
+                <option>Life</option>
+              </select>
+              <div class="invalid-feedback" id="errCategory"></div>
+            </div>
+          </div>
+          <div class="mb-1">
+            <label for="fieldBody" class="form-label">Post Content *</label>
+            <textarea class="form-control" id="fieldBody" rows="8" maxlength="10000" placeholder="Write your post here. Use a blank line between paragraphs."></textarea>
+            <div class="invalid-feedback" id="errBody"></div>
+          </div>
+          <p class="char-count"><span id="bodyCharCount">0</span> / 10,000 characters &middot; <span id="bodyWordCount">0</span> words</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="postSubmitBtn">Publish Post</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ================= Delete confirm modal ================= -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="deleteModalLabel">Delete post?</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <p class="mb-0">This will permanently delete <strong id="deleteTitle"></strong> from your blog. This cannot be undone.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ============================================================
+// Simple Blog — static demo (same posts, same rules as the
+// PHP app, but stored in the browser's localStorage so it
+// works on GitHub Pages).
+// ============================================================
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'simple-blog-demo-posts-v1';
+  var CATEGORIES = ['Web Development', 'Programming', 'Projects', 'Study Tips', 'Life'];
+
+  // --- Same 6 sample posts as database/schema.sql ---
+  var SAMPLE_POSTS = [
+    {
+      id: 1,
+      title: 'How I Built My First Portfolio Website',
+      author: 'Mirza Zubair',
+      category: 'Web Development',
+      createdAt: '2026-11-20 10:15:00',
+      body: 'When I started my BSCS degree, I had no online presence at all — no portfolio, no GitHub profile, nothing a client or employer could look at. So I decided to build a simple portfolio website with plain HTML, CSS and Bootstrap.\n\nThe first version was just one page: my name, a short introduction, my skills, and a few projects. Nothing fancy. But putting it online on GitHub Pages changed everything — for the first time I had a link I could actually share with people.\n\nThe biggest lesson was this: your first portfolio does not have to be perfect. It just has to exist. You can improve the design later, add better projects later, and rewrite the text later. What matters is having something real to show.\n\nToday that same portfolio has fourteen projects, a services section for freelance clients, and my photo in the hero section. It started as one small page. Start small, publish it, and keep improving it — that is the whole secret.'
+    },
+    {
+      id: 2,
+      title: 'React vs PHP: What I Learned in My 5th Semester',
+      author: 'Mirza Zubair',
+      category: 'Programming',
+      createdAt: '2026-11-24 18:40:00',
+      body: 'In my 5th semester I worked with two very different tools at the same time: React on the frontend and PHP on the backend. At first I kept mixing them up in my head, so here is the simple difference I finally understood.\n\nReact runs in the browser. It is for what the user sees and touches — buttons, forms, lists that update without reloading the page. When you click a button in my expense tracker and the total changes instantly, that is React doing its job.\n\nPHP runs on the server. It is for what happens behind the scenes — saving a form to the database, checking a password, reading rows from MySQL. When you submit a student record and it is stored in the database, that is PHP doing its job.\n\nNeither one is better. A real website needs both: React (or plain JavaScript) for the experience, and PHP with MySQL for the data. Learning them together was confusing at first, but now I can build a complete full-stack project on my own — and that is a skill worth having.'
+    },
+    {
+      id: 3,
+      title: 'Building a Blood Donation System for Our Exhibition',
+      author: 'Mirza Zubair',
+      category: 'Projects',
+      createdAt: '2026-11-25 14:05:00',
+      body: 'Our university exhibition needed a real project, and I chose something that actually matters: a blood donation management system. The idea is simple — connect people who need blood with donors in their city.\n\nThe system has three parts. Donors can register with their blood group and city. Anyone who needs blood can search donors by blood group and city, or submit a blood request. An admin dashboard shows the total donors, pending requests, and lets the admin mark a request as fulfilled.\n\nThe hardest part was not the code — it was the design. My first version looked like a typical AI-generated page, so I rebuilt it on a real charity template with real photos, proper colours, and a dark mode. The difference was night and day.\n\nIt also taught me real security: prepared statements so nobody can inject SQL, password hashing for logins, and validation on every form. A project that handles real people\'s data has to be built properly, not just quickly.'
+    },
+    {
+      id: 4,
+      title: '5 Study Tips That Got Me Through Exam Season',
+      author: 'Mirza Zubair',
+      category: 'Study Tips',
+      createdAt: '2026-11-05 09:30:00',
+      body: 'Exam season in BSCS means six papers in two weeks, and the only way I survived it was a simple system. Here are the five tips that actually worked for me.\n\nFirst, study from your own slides and notebook, not from random YouTube videos. The paper is set from what your teacher taught, so your own material is the closest thing to the paper itself.\n\nSecond, write practice questions for every topic. Reading a topic once is not enough — you only find out what you do not know when you try to answer a question about it.\n\nThird, teach the topic to someone else. If you can explain a concept in simple words to a classmate, you actually understand it. If you cannot, you need to study it again.\n\nFourth, make short notes you can revise the night before the paper. Long notes are useless when you have three hours left.\n\nFifth, sleep before the paper. An all-nighter costs you more marks than it saves. A fresh mind remembers; a tired mind guesses.'
+    },
+    {
+      id: 5,
+      title: 'Why I Started Learning Python (and What I Built First)',
+      author: 'Mirza Zubair',
+      category: 'Programming',
+      createdAt: '2026-11-28 20:12:00',
+      body: 'I already knew HTML, CSS, JavaScript and PHP, so why learn Python? Because almost every job post I read mentioned it — and because I wanted to write small tools that run in the terminal, not just websites.\n\nPython surprised me. There is no semicolon, no curly braces, and a program that takes thirty lines in other languages takes ten lines in Python. The first thing I built was a GPA calculator for the terminal: type your marks, get your GPA and grade instantly, using the same grading scale as my web GPA calculator.\n\nThen I built a password generator and a quiz game. Each one took less than an hour, and each one taught me something new — loops, functions, random numbers, reading and writing files.\n\nMy advice to any student: do not learn a language just to add it to your CV. Learn it by building something you will actually use. A small tool you built yourself teaches you more than ten tutorial videos.'
+    },
+    {
+      id: 6,
+      title: 'My First Steps Into Freelancing',
+      author: 'Mirza Zubair',
+      category: 'Life',
+      createdAt: '2026-12-01 21:45:00',
+      body: 'Freelancing sounded impossible to me a year ago. Who would pay a student with no degree and no work experience? But I realised every freelancer starts with zero clients — the difference is that some of them start anyway.\n\nMy first step was not Fiverr or Upwork. It was my portfolio. Before any client takes you seriously, they want to see real work: live websites, clean code on GitHub, and projects that solve real problems. So I built one project every single day and put them all online.\n\nMy second step was learning to explain my work in simple words. A client does not care what React or MySQL is — they care that their website loads fast, looks good on a phone, and brings them customers. So I wrote my portfolio the way I would explain it to a shopkeeper, not to a teacher.\n\nI have not landed my first paid client yet, and I am honest about that. But the portfolio is ready, the skills are real, and the work is public. The next step is simply to keep showing up — one project, one client message, one day at a time.'
+    }
+  ];
+
+  // ---------- Storage ----------
+  function loadPosts() {
+    try {
+      var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (Array.isArray(saved) && saved.length > 0) {
+        return saved;
+      }
+    } catch (err) { /* corrupted storage: fall back to samples */ }
+    return SAMPLE_POSTS.slice();
+  }
+  function savePosts() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+  }
+
+  var posts = loadPosts();
+  var currentReadingId = null;
+  var deleteId = null;
+
+  // ---------- Helpers (same rules as the PHP app) ----------
+  function esc(value) {
+    return String(value == null ? '' : value)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+  }
+  function wordCount(body) {
+    var text = String(body || '').trim();
+    return text === '' ? 0 : text.split(/\s+/).length;
+  }
+  function readingTime(body) {
+    return Math.max(1, Math.ceil(wordCount(body) / 200));
+  }
+  function excerpt(body, length) {
+    var text = String(body || '').trim();
+    if (text.length <= length) {
+      return text;
+    }
+    var cut = text.slice(0, length);
+    var lastSpace = cut.lastIndexOf(' ');
+    if (lastSpace !== -1) {
+      cut = cut.slice(0, lastSpace);
+    }
+    return cut + '…';
+  }
+  function badgeClass(category) {
+    switch (category) {
+      case 'Web Development': return 'badge-web';
+      case 'Programming': return 'badge-programming';
+      case 'Projects': return 'badge-projects';
+      case 'Study Tips': return 'badge-study';
+      default: return 'badge-life';
+    }
+  }
+  function formatDate(value) {
+    var d = new Date(value.replace(' ', 'T'));
+    if (isNaN(d.getTime())) {
+      return value;
+    }
+    return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  }
+  function nowStamp() {
+    var d = new Date();
+    function p(n) { return String(n).padStart(2, '0'); }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' +
+      p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  }
+
+  // ---------- Flash message ----------
+  function flash(type, message) {
+    var box = document.getElementById('flashBox');
+    box.innerHTML = '<div class="alert alert-' + type + ' alert-dismissible fade show mt-4" role="alert">' +
+      esc(message) +
+      '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>';
+  }
+
+  // ---------- Stats (always about ALL posts) ----------
+  function renderStats() {
+    document.getElementById('statTotal').textContent = posts.length;
+    var cats = {};
+    var totalWords = 0;
+    posts.forEach(function (post) {
+      cats[post.category] = true;
+      totalWords += wordCount(post.body);
+    });
+    document.getElementById('statCategories').textContent = Object.keys(cats).length;
+    document.getElementById('statWords').textContent = totalWords.toLocaleString('en-US');
+    var latest = posts.slice().sort(function (a, b) {
+      return b.createdAt.localeCompare(a.createdAt) || b.id - a.id;
+    })[0];
+    document.getElementById('statLatest').textContent = latest ? latest.title : '—';
+    document.getElementById('statLatestDate').textContent = latest ? formatDate(latest.createdAt) : 'no posts yet';
+  }
+
+  // ---------- List ----------
+  function filteredPosts() {
+    var q = document.getElementById('q').value.trim().toLowerCase();
+    var category = document.getElementById('category').value;
+    var sort = document.getElementById('sort').value;
+    var list = posts.filter(function (post) {
+      if (category !== '' && post.category !== category) {
+        return false;
+      }
+      if (q !== '') {
+        var hay = (post.title + ' ' + post.body + ' ' + post.author).toLowerCase();
+        if (hay.indexOf(q) === -1) {
+          return false;
+        }
+      }
+      return true;
+    });
+    if (sort === 'oldest') {
+      list.sort(function (a, b) { return a.createdAt.localeCompare(b.createdAt) || a.id - b.id; });
+    } else if (sort === 'title') {
+      list.sort(function (a, b) { return a.title.localeCompare(b.title); });
+    } else {
+      list.sort(function (a, b) { return b.createdAt.localeCompare(a.createdAt) || b.id - a.id; });
+    }
+    return list;
+  }
+
+  function renderList() {
+    renderStats();
+    var list = filteredPosts();
+    var grid = document.getElementById('postsGrid');
+    var hasFilters = document.getElementById('q').value.trim() !== '' ||
+      document.getElementById('category').value !== '' ||
+      document.getElementById('sort').value !== 'newest';
+
+    if (list.length === 0) {
+      grid.innerHTML = '<div class="empty-state"><p class="empty-title">No posts found</p>' +
+        (hasFilters
+          ? '<p class="empty-text">Nothing matches your search. <a href="#" onclick="clearFilters(); return false;">Clear the filters</a> to see all posts.</p>'
+          : '<p class="empty-text">The blog is empty. Click <strong>Write a Post</strong> to publish the first one.</p>') +
+        '</div>';
+    } else {
+      var html = '<div class="row g-3">';
+      list.forEach(function (post) {
+        html += '<div class="col-12 col-md-6"><article class="post-card h-100">' +
+          '<span class="badge ' + badgeClass(post.category) + '">' + esc(post.category) + '</span>' +
+          '<h2 class="post-title"><a onclick="openPost(' + post.id + '); return false;">' + esc(post.title) + '</a></h2>' +
+          '<p class="post-excerpt">' + esc(excerpt(post.body, 200)) + '</p>' +
+          '<p class="post-meta">By <strong>' + esc(post.author) + '</strong> &middot; ' + formatDate(post.createdAt) +
+          ' &middot; ' + wordCount(post.body) + ' words &middot; ' + readingTime(post.body) + ' min read</p>' +
+          '<div class="post-actions">' +
+          '<button type="button" class="btn btn-sm btn-primary" onclick="openPost(' + post.id + ')">Read Post &rarr;</button>' +
+          '<button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#postModal" data-mode="edit" data-id="' + post.id + '">Edit</button>' +
+          '<button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal" data-id="' + post.id + '" data-title="' + esc(post.title) + '">Delete</button>' +
+          '</div></article></div>';
+      });
+      html += '</div>';
+      grid.innerHTML = html;
+    }
+
+    document.getElementById('recordsCount').textContent =
+      'Showing ' + list.length + ' of ' + posts.length + ' post' + (posts.length === 1 ? '' : 's') +
+      (hasFilters ? ' matching your search' : '');
+  }
+
+  // ---------- Reading view ----------
+  window.openPost = function (id) {
+    var post = posts.find(function (p) { return p.id === id; });
+    if (!post) {
+      return;
+    }
+    currentReadingId = id;
+    document.getElementById('listView').style.display = 'none';
+    document.getElementById('readingView').style.display = '';
+    document.getElementById('readBadge').className = 'badge ' + badgeClass(post.category);
+    document.getElementById('readBadge').textContent = post.category;
+    document.getElementById('readTitle').textContent = post.title;
+    document.getElementById('readMeta').innerHTML =
+      'By <strong>' + esc(post.author) + '</strong> &middot; ' + formatDate(post.createdAt) +
+      ' &middot; ' + wordCount(post.body) + ' words &middot; ' + readingTime(post.body) + ' min read';
+    document.getElementById('readBody').innerHTML = post.body.split(/\n\s*\n/)
+      .map(function (para) { return '<p>' + esc(para.trim()) + '</p>'; }).join('');
+
+    var related = posts.filter(function (p) { return p.category === post.category && p.id !== post.id; })
+      .sort(function (a, b) { return b.createdAt.localeCompare(a.createdAt) || b.id - a.id; })
+      .slice(0, 3);
+    var section = document.getElementById('relatedSection');
+    if (related.length === 0) {
+      section.style.display = 'none';
+    } else {
+      section.style.display = '';
+      document.getElementById('relatedTitle').textContent = 'More in ' + post.category;
+      document.getElementById('relatedGrid').innerHTML = related.map(function (rel) {
+        return '<div class="col-12 col-md-4"><a class="related-card" onclick="openPost(' + rel.id + '); return false;">' +
+          '<span class="related-card-title">' + esc(rel.title) + '</span>' +
+          '<span class="related-card-date">' + formatDate(rel.createdAt) + '</span></a></div>';
+      }).join('');
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  window.showList = function () {
+    currentReadingId = null;
+    document.getElementById('readingView').style.display = 'none';
+    document.getElementById('listView').style.display = '';
+    renderList();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  window.clearFilters = function () {
+    document.getElementById('q').value = '';
+    document.getElementById('category').value = '';
+    document.getElementById('sort').value = 'newest';
+    renderList();
+  };
+
+  // ---------- Filters ----------
+  document.getElementById('searchBtn').addEventListener('click', renderList);
+  document.getElementById('clearBtn').addEventListener('click', clearFilters);
+  document.getElementById('q').addEventListener('input', renderList);
+  document.getElementById('category').addEventListener('change', renderList);
+  document.getElementById('sort').addEventListener('change', renderList);
+
+  // ---------- Add / Edit modal ----------
+  var postModal = document.getElementById('postModal');
+  var postForm = document.getElementById('postForm');
+  var modalTitle = document.getElementById('postModalLabel');
+  var submitBtn = document.getElementById('postSubmitBtn');
+  var bodyInput = document.getElementById('fieldBody');
+
+  function setError(fieldId, errId, message) {
+    var input = document.getElementById(fieldId);
+    var err = document.getElementById(errId);
+    if (message) {
+      input.classList.add('is-invalid');
+      err.textContent = message;
+      return false;
+    }
+    input.classList.remove('is-invalid');
+    err.textContent = '';
+    return true;
+  }
+
+  function clearErrors() {
+    ['Title', 'Author', 'Category', 'Body'].forEach(function (name) {
+      document.getElementById('field' + name).classList.remove('is-invalid');
+      document.getElementById('err' + name).textContent = '';
+    });
+  }
+
+  function updateCounter() {
+    var text = bodyInput.value;
+    document.getElementById('bodyCharCount').textContent = text.length.toLocaleString('en-US');
+    document.getElementById('bodyWordCount').textContent = wordCount(text).toLocaleString('en-US');
+  }
+  bodyInput.addEventListener('input', updateCounter);
+
+  function setupAddMode() {
+    postForm.reset();
+    document.getElementById('fieldId').value = '';
+    document.getElementById('fieldAuthor').value = 'Mirza Zubair';
+    modalTitle.textContent = 'Write a Post';
+    submitBtn.textContent = 'Publish Post';
+    clearErrors();
+    updateCounter();
+  }
+
+  function setupEditMode(button) {
+    var id = parseInt(button.getAttribute('data-id'), 10);
+    var post = posts.find(function (p) { return p.id === id; });
+    if (!post) {
+      return;
+    }
+    document.getElementById('fieldId').value = post.id;
+    document.getElementById('fieldTitle').value = post.title;
+    document.getElementById('fieldAuthor').value = post.author;
+    document.getElementById('fieldCategory').value = post.category;
+    bodyInput.value = post.body;
+    modalTitle.textContent = 'Edit Post';
+    submitBtn.textContent = 'Save Changes';
+    clearErrors();
+    updateCounter();
+  }
+
+  postModal.addEventListener('show.bs.modal', function (event) {
+    var button = event.relatedTarget;
+    if (!button) {
+      return;
+    }
+    if (button.getAttribute('data-mode') === 'edit') {
+      setupEditMode(button);
+    } else {
+      setupAddMode();
+    }
+  });
+
+  // Edit / Delete from the reading view
+  document.getElementById('readEditBtn').addEventListener('click', function () {
+    if (currentReadingId === null) {
+      return;
+    }
+    var modal = new window.bootstrap.Modal(postModal);
+    setupEditMode({ getAttribute: function () { return String(currentReadingId); } });
+    // setupEditMode reads data-id; emulate it with a real button-like object
+    modal.show();
+  });
+  document.getElementById('readDeleteBtn').addEventListener('click', function () {
+    if (currentReadingId === null) {
+      return;
+    }
+    var post = posts.find(function (p) { return p.id === currentReadingId; });
+    if (!post) {
+      return;
+    }
+    deleteId = post.id;
+    document.getElementById('deleteTitle').textContent = post.title;
+    new window.bootstrap.Modal(document.getElementById('deleteModal')).show();
+  });
+
+  // --- Save (same validation as the PHP app) ---
+  postForm.addEventListener('submit', function (event) {
+    event.preventDefault();
+    var id = document.getElementById('fieldId').value;
+    var title = document.getElementById('fieldTitle').value.trim();
+    var author = document.getElementById('fieldAuthor').value.trim();
+    var category = document.getElementById('fieldCategory').value;
+    var body = bodyInput.value.trim();
+
+    var ok = true;
+    if (title === '') {
+      ok = setError('fieldTitle', 'errTitle', 'Title is required.') && ok;
+    } else if (title.length < 5) {
+      ok = setError('fieldTitle', 'errTitle', 'Title must be at least 5 characters.') && ok;
+    } else if (title.length > 120) {
+      ok = setError('fieldTitle', 'errTitle', 'Title must be 120 characters or less.') && ok;
+    } else if (posts.some(function (p) { return p.title === title && String(p.id) !== id; })) {
+      ok = setError('fieldTitle', 'errTitle', 'A post with this title already exists. Please use a different title.') && ok;
+    } else {
+      setError('fieldTitle', 'errTitle', '');
+    }
+
+    if (author === '') {
+      ok = setError('fieldAuthor', 'errAuthor', 'Author name is required.') && ok;
+    } else if (author.length < 3) {
+      ok = setError('fieldAuthor', 'errAuthor', 'Author name must be at least 3 characters.') && ok;
+    } else if (author.length > 50) {
+      ok = setError('fieldAuthor', 'errAuthor', 'Author name must be 50 characters or less.') && ok;
+    } else {
+      setError('fieldAuthor', 'errAuthor', '');
+    }
+
+    if (category === '') {
+      ok = setError('fieldCategory', 'errCategory', 'Please select a category.') && ok;
+    } else if (CATEGORIES.indexOf(category) === -1) {
+      ok = setError('fieldCategory', 'errCategory', 'Invalid category. Choose one of the 5 categories.') && ok;
+    } else {
+      setError('fieldCategory', 'errCategory', '');
+    }
+
+    if (body === '') {
+      ok = setError('fieldBody', 'errBody', 'Post content is required — a blog post needs something to say.') && ok;
+    } else if (body.length < 20) {
+      ok = setError('fieldBody', 'errBody', 'Post content must be at least 20 characters.') && ok;
+    } else if (body.length > 10000) {
+      ok = setError('fieldBody', 'errBody', 'Post content must be 10,000 characters or less.') && ok;
+    } else {
+      setError('fieldBody', 'errBody', '');
+    }
+
+    if (!ok) {
+      return;
+    }
+
+    if (id === '') {
+      var newId = posts.reduce(function (max, p) { return Math.max(max, p.id); }, 0) + 1;
+      posts.push({ id: newId, title: title, author: author, category: category, body: body, createdAt: nowStamp() });
+      flash('success', 'Post published successfully: ' + title);
+    } else {
+      var post = posts.find(function (p) { return String(p.id) === id; });
+      if (post) {
+        post.title = title;
+        post.author = author;
+        post.category = category;
+        post.body = body;
+        flash('success', 'Post updated successfully: ' + title);
+      }
+    }
+    savePosts();
+    window.bootstrap.Modal.getInstance(postModal).hide();
+    if (currentReadingId !== null && String(currentReadingId) === id) {
+      openPost(currentReadingId);
+    } else {
+      renderList();
+    }
+  });
+
+  // ---------- Delete modal ----------
+  var deleteModal = document.getElementById('deleteModal');
+  deleteModal.addEventListener('show.bs.modal', function (event) {
+    var button = event.relatedTarget;
+    if (!button) {
+      return; // opened from the reading view — already filled in
+    }
+    deleteId = parseInt(button.getAttribute('data-id'), 10);
+    document.getElementById('deleteTitle').textContent = button.getAttribute('data-title') || '';
+  });
+  document.getElementById('confirmDeleteBtn').addEventListener('click', function () {
+    posts = posts.filter(function (p) { return p.id !== deleteId; });
+    savePosts();
+    window.bootstrap.Modal.getInstance(deleteModal).hide();
+    flash('success', 'Post deleted successfully.');
+    if (currentReadingId === deleteId) {
+      showList();
+    } else {
+      renderList();
+    }
+  });
+
+  renderList();
+})();
+</script>
+</body>
+</html>
